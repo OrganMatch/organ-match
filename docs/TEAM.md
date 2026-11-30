@@ -8,11 +8,11 @@ Zasady pracy, konfiguracja środowiska (Windows), workflow Gita, **kontrakt tech
 
 1. [Linki](#1-linki)
 2. [Zasady pracy](#2-zasady-pracy)
-3. [Setup środowiska](#3-setup-środowiska)
+3. [Setup stanowiska pracy](#3-setup-stanowiska-pracy)
 4. [Git workflow](#4-git-workflow)
-5. [Kontrakt techniczny (wspólny dla wszystkich)](#5-kontrakt-techniczny-wspólny-dla-wszystkich)
-6. [Kolejność prac i zależności](#6-kolejność-prac-i-zależności)
-7. [Zadania wg ról](#7-zadania-wg-ról)
+5. [Kontrakt techniczny](#5-kontrakt-techniczny)
+6. [Etapy prac](#6-etapy-prac)
+7. [Zadania dla Osoby 1, 2, 3 i 4](#7-zadania-dla-osoby-1-2-3-i-4)
 8. [Poza zakresem MVP](#8-poza-zakresem-mvp)
 
 ---
@@ -50,7 +50,7 @@ Zasady pracy, konfiguracja środowiska (Windows), workflow Gita, **kontrakt tech
 
 ---
 
-## 3. Setup środowiska
+## 3. Setup stanowiska pracy
 
 ### 3.1. Dla wszystkich
 
@@ -180,7 +180,7 @@ git checkout branch-name   # przełączenie na inny branch
 
 ---
 
-## 5. Kontrakt techniczny (wspólny dla wszystkich)
+## 5. Kontrakt techniczny
 
 Ta sekcja jest **jedynym źródłem prawdy** dla modelu danych, reguł algorytmu i kształtu API. Osoby 2, 3 i 4 pracują równolegle, więc muszą trzymać się tych samych nazw i formatów.
 
@@ -267,11 +267,11 @@ Wszystkie progi, wagi i współrzędne miast leżą w jednym pliku `backend/matc
    | AB | AB |
 
 4. **Wirtualny cross-match (PRA):** wykluczamy biorcę, jeśli którykolwiek antygen z `hla_profile` dawcy występuje w `unacceptable_antigens` biorcy. Sam wysoki `pra_level` ($\ge 80$) **nie wyklucza**, ale dodaje ostrzeżenie `high_pra_physical_crossmatch_required`.
-5. **Gabaryty** – stosunek $\frac{\text{weight}_{\text{dawcy}}}{\text{weight}_{\text{biorcy}}}$:
+5. **Gabaryty** – stosunek $\frac{\text{masa dawcy}}{\text{masa biorcy}}$:
    * domyślnie: $[0.80, 1.20]$ ($\pm 20\%$),
-   * serce i płuca: $[0.85, 1.15]$ ($\pm 15\%$), dodatkowo dla płuc stosunek wzrostów $\frac{\text{height}_{\text{dawcy}}}{\text{height}_{\text{biorcy}}} \in [0.90, 1.10]$ ($\pm 10\%$).
+   * serce i płuca: $[0.85, 1.15]$ ($\pm 15\%$), dodatkowo dla płuc stosunek wzrostów $\frac{\text{wzrost dawcy}}{\text{wzrost biorcy}} \in [0.90, 1.10]$ ($\pm 10\%$).
    * wynik kontroli trafia do `score_breakdown.weight_check` (`ok`, `ratio`, a dla płuc także `height_ratio`).
-6. **Okno niedokrwienia:** $\text{elapsed} + \text{transport} + \text{prep} \le \text{okno}_{\max}$, gdzie:
+6. **Okno niedokrwienia:** $\text{elapsed} + \text{transport} + \text{prep} \le \text{okno maks.}$, gdzie:
    * $\text{elapsed}$ = czas od `clamp_time` do teraz,
    * $\text{transport}$ = estymowany czas transportu (5.4),
    * $\text{prep}$ = stały czas przygotowania (domyślnie $60$ min),
@@ -292,12 +292,12 @@ Wszystkie progi, wagi i współrzędne miast leżą w jednym pliku `backend/matc
 
 | Kryterium | Normalizacja (wynik $0\text{--}1$) | Waga |
 |---|---|---|
-| Pilność | $\frac{\text{urgency\_level} - 1}{4}$ | $40\%$ |
+| Pilność | $\frac{\text{pilność} - 1}{4}$ | $40\%$ |
 | Zgodność HLA | $1 - \frac{\text{mismatches}}{6}$ | $30\%$ |
-| Czas oczekiwania | $\min\left(\frac{\text{dni\_oczekiwania}}{1825}, 1\right)$ (limit 5 lat) | $20\%$ |
-| Logistyka | $\max\left(0, \frac{\text{okno}_{\max} - \text{elapsed} - \text{transport} - \text{prep}}{\text{okno}_{\max}}\right)$ | $10\%$ |
+| Czas oczekiwania | $\min\left(\frac{\text{dni oczekiwania}}{1825}, 1\right)$ (limit 5 lat) | $20\%$ |
+| Logistyka | $\max\left(0, \frac{\text{okno maks.} - \text{elapsed} - \text{transport} - \text{prep}}{\text{okno maks.}}\right)$ | $10\%$ |
 
-$$\text{match\_score} = 100 \times (0.40 \cdot \text{pilność} + 0.30 \cdot \text{HLA} + 0.20 \cdot \text{oczekiwanie} + 0.10 \cdot \text{logistyka})$$
+$$\text{match score} = 100 \times (0.40 \cdot \text{pilność} + 0.30 \cdot \text{HLA} + 0.20 \cdot \text{oczekiwanie} + 0.10 \cdot \text{logistyka})$$
 
 Remisy rozstrzygamy kolejno: identyczna grupa ABO $\to$ wyższa pilność $\to$ dłuższy czas oczekiwania.
 
@@ -387,7 +387,7 @@ Frontend buduje mocki (`frontend/src/mocks/*.json`) **dokładnie w tych kształt
 
 ---
 
-## 6. Kolejność prac i zależności
+## 6. Etapy prac
 
 | Etap | Co | Kto | Wynik |
 |---|---|---|---|
@@ -405,7 +405,7 @@ Zależności blokujące:
 
 ---
 
-## 7. Zadania wg ról
+## 7. Zadania dla Osoby 1, 2, 3 i 4
 
 ### Osoba 1 – Tech Lead / DevOps
 
